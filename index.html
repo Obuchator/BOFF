@@ -1,0 +1,499 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BOFF тренажер · Telegram style</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background: #0f0f0f;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+        }
+
+        /* Основной контейнер — как экран телефона */
+        .phone {
+            max-width: 420px;
+            width: 100%;
+            background: #1e1e1e;
+            border-radius: 28px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6), 0 0 0 2px #2d2d2d inset;
+            overflow: hidden;
+            backdrop-filter: blur(2px);
+        }
+
+        /* Шапка как в Telegram */
+        .header {
+            background: #1f1f1f;
+            padding: 16px 18px 10px 18px;
+            border-bottom: 1px solid #2f2f2f;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .back-icon {
+            font-size: 24px;
+            color: #6f6f6f;
+            line-height: 1;
+        }
+
+        .header-title {
+            flex: 1;
+        }
+
+        .header-name {
+            color: #e0e0e0;
+            font-weight: 600;
+            font-size: 17px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .header-name span {
+            background: #2e7d5e;
+            color: white;
+            font-size: 11px;
+            padding: 2px 8px;
+            border-radius: 30px;
+            font-weight: 500;
+        }
+
+        .header-status {
+            color: #7a7a7a;
+            font-size: 13px;
+            margin-top: 2px;
+        }
+
+        .avatar {
+            width: 42px;
+            height: 42px;
+            background: #2b5b4c;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            font-size: 18px;
+            color: white;
+        }
+
+        /* Область сообщений */
+        .chat {
+            padding: 12px 12px 8px 12px;
+            background: #1a1a1a;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            max-height: 580px;
+            overflow-y: auto;
+            scrollbar-width: thin;
+            scrollbar-color: #3b3b3b #1e1e1e;
+        }
+
+        .chat::-webkit-scrollbar {
+            width: 5px;
+        }
+
+        .chat::-webkit-scrollbar-track {
+            background: #1e1e1e;
+        }
+
+        .chat::-webkit-scrollbar-thumb {
+            background: #3b3b3b;
+            border-radius: 10px;
+        }
+
+        /* Блоки сообщений */
+        .message-row {
+            display: flex;
+            width: 100%;
+        }
+
+        .message-row.bot {
+            justify-content: flex-start;
+        }
+
+        .message-row.user {
+            justify-content: flex-end;
+        }
+
+        .bubble {
+            max-width: 85%;
+            padding: 10px 14px;
+            border-radius: 18px;
+            font-size: 15px;
+            line-height: 1.45;
+            word-break: break-word;
+            box-shadow: 0 1px 2px rgba(0,0,0,0.2);
+        }
+
+        .bot .bubble {
+            background: #262626;
+            color: #e4e4e4;
+            border-bottom-left-radius: 5px;
+        }
+
+        .user .bubble {
+            background: #2b5270;
+            color: white;
+            border-bottom-right-radius: 5px;
+        }
+
+        /* Системные разделители (блоки) */
+        .separator {
+            display: flex;
+            justify-content: center;
+            margin: 10px 0 5px;
+        }
+
+        .separator span {
+            background: #2a2a2a;
+            color: #aaa;
+            font-size: 12px;
+            padding: 5px 18px;
+            border-radius: 100px;
+            font-weight: 500;
+            letter-spacing: 0.3px;
+        }
+
+        /* Варианты ответов (кнопки под сообщением) - более светлые */
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin: 8px 0 12px 12px;
+            padding-right: 12px;
+        }
+
+        .option-btn {
+            background: #3a3a3a;  /* более светлый фон */
+            border: 1px solid #4f4f4f;
+            border-radius: 22px;
+            padding: 12px 18px;
+            color: #f0f0f0;       /* чуть ярче текст */
+            font-size: 15px;
+            text-align: left;
+            transition: all 0.1s ease;
+            cursor: pointer;
+            user-select: none;
+            box-shadow: 0 2px 3px #0f0f0f;
+            line-height: 1.4;
+            font-weight: 400;
+        }
+
+        .option-btn:hover {
+            background: #4a4a4a;   /* при наведении еще светлее */
+            border-color: #6f8f8a;
+        }
+
+        /* комментарий (обратная связь) */
+        .feedback {
+            background: #1e2a28;
+            border-left: 4px solid #2e9e7b;
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin: 8px 12px 16px 12px;
+            color: #e0e0e0;
+            font-size: 14px;
+            line-height: 1.5;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.4);
+        }
+
+        .feedback.wrong {
+            border-left-color: #b55a4a;
+            background: #2e2120;
+        }
+
+        .feedback.neutral {
+            border-left-color: #8a8a8a;
+            background: #2d2d2d;
+        }
+
+        /* Поле ввода (ненастоящее, просто для дизайна) */
+        .input-area {
+            background: #1e1e1e;
+            padding: 12px 16px;
+            border-top: 1px solid #2f2f2f;
+            display: flex;
+            gap: 12px;
+        }
+
+        .attach {
+            color: #6b6b6b;
+            font-size: 24px;
+            line-height: 1;
+        }
+
+        .fake-input {
+            background: #2a2a2a;
+            flex: 1;
+            border-radius: 24px;
+            padding: 10px 18px;
+            color: #6f6f6f;
+            font-size: 15px;
+        }
+
+        /* Кнопка "Дальше" тоже более светлая, но в цветовой гамме */
+        .option-btn.next-btn {
+            background: #2e6b5c;
+            border-color: #4a9b86;
+            text-align: center;
+            font-weight: 500;
+        }
+
+        .option-btn.next-btn:hover {
+            background: #3a7f6e;
+        }
+
+        /* Утилиты */
+        .hidden {
+            display: none;
+        }
+
+        .small-note {
+            color: #6f6f6f;
+            font-size: 12px;
+            margin: 4px 12px;
+        }
+    </style>
+</head>
+<body>
+<div class="phone">
+    <!-- Шапка -->
+    <div class="header">
+        <div class="back-icon">←</div>
+        <div class="avatar">Д</div>
+        <div class="header-title">
+            <div class="header-name">
+                Дмитрий · BOFF <span>тренер</span>
+            </div>
+            <div class="header-status">онлайн</div>
+        </div>
+        <div style="color:#6f6f6f; font-size:20px;">⋯</div>
+    </div>
+
+    <!-- Окно чата -->
+    <div class="chat" id="chat">
+        <!-- Приветствие -->
+        <div class="message-row bot">
+            <div class="bubble">👋 Привет! Потренируем модель BOFF. Я буду сбрасывать ситуации, а ты выбирать, как лучше ответить.</div>
+        </div>
+        <div class="separator"><span>ситуация</span></div>
+
+        <!-- Постоянный текст ситуации (одинаков для всех блоков) -->
+        <div class="message-row bot">
+            <div class="bubble">
+                <strong>⚡ Ситуация:</strong> Дмитрий дважды сдал отчеты с опозданием — 5 и 12 мая вместо установленных дат. Смежникам пришлось задерживаться. Ты пригласил его поговорить.
+            </div>
+        </div>
+
+        <!-- Контейнер для динамического содержимого (вопросы, варианты, фидбек) -->
+        <div id="quiz-container"></div>
+
+        <!-- Подпись-подсказка -->
+        <div class="small-note">👇 выбери вариант ответа Дмитрию</div>
+
+    </div>
+
+    <!-- Подвал имитация ввода -->
+    <div class="input-area">
+        <div class="attach">📎</div>
+        <div class="fake-input">Напишите сообщение...</div>
+        <div class="attach">😌</div>
+    </div>
+</div>
+
+<script>
+    (function() {
+        // Состояние: текущий шаг 0..4 (всего 5 блоков)
+        let currentStep = 0;
+
+        // Данные всех блоков
+        const blocks = [
+            { // Блок 1 - Behavior
+                question: '🧩 <strong>Блок Behavior (поведение):</strong> С какой фразы лучше всего начать разговор?',
+                options: [
+                    'Дима, ты какой-то несобранный в последнее время. Отчеты сдаются с опозданием, это никуда не годится.',
+                    'Дима, я заметил, что отчет по "Альфе" сдан 5 мая, а по "Бете" — 12 мая, вместо установленных дат.',
+                    'Дима, ты нас подвел со сроками, и теперь смежники не могут начать свою работу.'
+                ],
+                // Индекс правильного ответа (0,1,2)
+                correctIndex: 1,
+                feedbacks: [
+                    { type: 'wrong', text: '❌ Нужно подумать. Здесь есть оценка личности («несобранный») и обобщение. Это звучит как нападение, а не обсуждение фактов. Защитная реакция гарантирована.' },
+                    { type: 'correct', text: '✅ Да, это правильно! Отличный выбор! Конкретные даты и проекты — чистое поведение (Behavior) без оценок.' },
+                    { type: 'wrong', text: '⚠️ Почти, но не совсем. Ты начал с последствий (Outcome), пропустив этап описания действия. Сначала нужно зафиксировать сам факт.' }
+                ]
+            },
+            { // Блок 2 - Outcome
+                question: '📉 <strong>Блок Outcome (результат):</strong> Ты описал факт опозданий. Теперь нужно объяснить последствия. Выбери верную формулировку.',
+                options: [
+                    'Из-за этого смежникам пришлось перестраивать графики и задерживаться, чтобы обработать твои данные.',
+                    'Ты понимаешь, что из-за твоего разгильдяйства теперь весь отдел работает допоздна?',
+                    'Конечно, ничего страшного не случилось, смежники просто поворчали немного в курилке.'
+                ],
+                correctIndex: 0,
+                feedbacks: [
+                    { type: 'correct', text: '✅ Верно! Прекрасный выбор. Четкая связь действие — последствие, без перехода на личности.' },
+                    { type: 'wrong', text: '❌ Это не лучший вариант. Манипуляция и навешивание ярлыков («разгильдяйство»). Outcome должен быть фактом.' },
+                    { type: 'wrong', text: '⚠️ Ошибка в смягчении. Не стоит обесценивать проблему, иначе сотрудник не поймет серьезность ситуации.' }
+                ]
+            },
+            { // Блок 3 - Feelings
+                question: '❤️ <strong>Блок Feelings (чувства):</strong> Ты решил добавить в диалог чувства. Как лучше выразить эмоции?',
+                options: [
+                    'Ты меня очень расстроил своим отношением к работе и дедлайнам.',
+                    'Честно говоря, я испытываю досаду, когда сдвигаются сроки, так как это влияет на команду.',
+                    'Да я вообще не злюсь на тебя, все в порядке, работаем дальше.'
+                ],
+                correctIndex: 1,
+                feedbacks: [
+                    { type: 'wrong', text: '❌ Нет, так не пойдет. «Ты меня расстроил» — скрытое обвинение, нарушено «Я-сообщение».' },
+                    { type: 'correct', text: '✅ Да, это оно! Отличная формулировка. Идеальное «Я-сообщение» о своих чувствах в рабочем контексте.' },
+                    { type: 'wrong', text: '⚠️ Хм, здесь есть риск. Если ты на самом деле переживаешь, не стоит скрывать это за фальшивой доброжелательностью.' }
+                ]
+            },
+            { // Блок 4 - Future
+                question: '🔮 <strong>Блок Future (будущее):</strong> Завершаем разговор договоренностью о будущем. Выбери лучший вариант.',
+                options: [
+                    'Пожалуйста, впредь будь внимательнее к срокам и не подводи команду. Договорились?',
+                    'Если видишь, что не успеваешь к дедлайну, предупреждай меня за день. Будем решать проблему вместе. Идет?',
+                    'В следующий раз за подобное опоздание последуют дисциплинарные меры и лишение премии.'
+                ],
+                correctIndex: 1,
+                feedbacks: [
+                    { type: 'wrong', text: '❌ Слишком размыто. «Будь внимательнее» — не конкретное действие, а благое пожелание. Нужна четкая договоренность.' },
+                    { type: 'correct', text: '✅ Отличный выбор! Четкий алгоритм и предложение поддержки — именно так выглядит конструктивное Future.' },
+                    { type: 'wrong', text: '❌ Это угроза, а не договоренность. BOFF про развитие, а не про запугивание.' }
+                ]
+            },
+            { // Блок 5 - Сборка (финал)
+                question: '🧪 <strong>Финальная сборка:</strong> А теперь собери полную фразу по модели BOFF. Выбери лучший вариант.',
+                options: [
+                    'Дима, отчеты сданы с опозданием. Смежники не могли начать работу вовремя. Меня это беспокоит. Как сделать, чтобы впредь успевать?',
+                    'Дима, ты сорвал сроки и подвел всю команду. Мне это крайне неприятно. Возьми себя в руки и больше так не делай.',
+                    'Извини, что дергаю. Может, тебе помощь нужна с отчетами? Просто смежники немного нервничают из-за сроков.'
+                ],
+                correctIndex: 0,
+                feedbacks: [
+                    { type: 'correct', text: '✅ Поздравляем! Это эталонная фраза по модели BOFF. Кратко, экологично, профессионально. Ты отлично усвоил модель! 🎉' },
+                    { type: 'wrong', text: '❌ Это эмоциональный разнос, а не обратная связь. Модель BOFF нарушена полностью.' },
+                    { type: 'wrong', text: '⚠️ Это избегание трудного разговора. Сотрудник не поймет, что проблема серьезна.' }
+                ]
+            }
+        ];
+
+        const container = document.getElementById('quiz-container');
+
+        // Функция рендера текущего шага
+        function renderStep() {
+            if (currentStep >= blocks.length) {
+                // Завершающее сообщение
+                container.innerHTML = `
+                    <div class="message-row bot">
+                        <div class="bubble">🎉 Ты прошел весь тренажер BOFF! Отличная работа! Готов к реальным диалогам.</div>
+                    </div>
+                `;
+                return;
+            }
+
+            const block = blocks[currentStep];
+
+            // Контейнер под вопрос, варианты, обратную связь
+            let html = `
+                <div class="message-row bot">
+                    <div class="bubble">${block.question}</div>
+                </div>
+                <div class="options" id="options-container">
+            `;
+
+            block.options.forEach((opt, idx) => {
+                html += `<div class="option-btn" data-opt-index="${idx}">${opt}</div>`;
+            });
+
+            html += `</div>`;
+            // сюда после клика добавится фидбек
+            html += `<div id="feedback-area" class="feedback hidden"></div>`;
+
+            container.innerHTML = html;
+
+            // Навешиваем обработчики на кнопки-варианты
+            document.querySelectorAll('.option-btn').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const idx = parseInt(e.currentTarget.dataset.optIndex, 10);
+                    const isCorrect = (idx === block.correctIndex);
+                    const feedback = block.feedbacks[idx];
+
+                    // Показываем фидбек
+                    const fbDiv = document.getElementById('feedback-area');
+                    fbDiv.className = `feedback ${feedback.type}`;
+                    fbDiv.innerHTML = `<span class="emoji-big">${feedback.text}</span>`;
+
+                    // Удаляем старую кнопку дальше, если есть
+                    const existingNext = document.getElementById('next-step-btn');
+                    if (existingNext) existingNext.remove();
+
+                    if (isCorrect) {
+                        if (currentStep < blocks.length - 1) {
+                            const nextBtn = document.createElement('div');
+                            nextBtn.id = 'next-step-btn';
+                            nextBtn.className = 'option-btn next-btn';
+                            nextBtn.style.marginTop = '16px';
+                            nextBtn.innerText = '➡️ Дальше';
+                            nextBtn.addEventListener('click', () => {
+                                currentStep++;
+                                renderStep();
+                            });
+                            document.getElementById('feedback-area').after(nextBtn);
+                        } else {
+                            // Последний шаг, показываем кнопку завершения
+                            const finishBtn = document.createElement('div');
+                            finishBtn.id = 'next-step-btn';
+                            finishBtn.className = 'option-btn next-btn';
+                            finishBtn.style.marginTop = '16px';
+                            finishBtn.innerText = '✅ Завершить';
+                            finishBtn.addEventListener('click', () => {
+                                currentStep++; // переключим на завершающий экран
+                                renderStep();
+                            });
+                            document.getElementById('feedback-area').after(finishBtn);
+                        }
+                    } else {
+                        // Если ответ неправильный, просто показываем фидбек, кнопка дальше не появляется.
+                    }
+
+                    // Прокрутка вниз
+                    setTimeout(scrollToBottom, 50);
+                });
+            });
+        }
+
+        // Прокрутка вниз
+        function scrollToBottom() {
+            const chatDiv = document.getElementById('chat');
+            chatDiv.scrollTop = chatDiv.scrollHeight;
+        }
+
+        // Наблюдатель за изменениями
+        const observer = new MutationObserver(scrollToBottom);
+        observer.observe(document.getElementById('quiz-container'), { childList: true, subtree: true });
+
+        // Старт
+        renderStep();
+        window.addEventListener('load', scrollToBottom);
+    })();
+</script>
+</body>
+</html>
